@@ -1,5 +1,6 @@
 package com.pluralsight.demo.internship.service;
 
+import com.pluralsight.demo.internship.exception.DuplicateEmailException;
 import com.pluralsight.demo.internship.model.Internship;
 import com.pluralsight.demo.internship.repository.InternshipRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,7 +35,11 @@ public class InternshipService {
     }
 
     public Internship createInternship(Internship internship) {
-        // Apply auto-publish config
+        boolean isDuplicate = internshipRepository.existsByTitleAndCompany(internship.getTitle(), internship.getCompany());
+        if (isDuplicate){
+            throw new DuplicateEmailException(internship.getTitle(), internship.getCompany());
+        }
+
         if (autoPublish) {
             internship.setPublished(true);
         }
